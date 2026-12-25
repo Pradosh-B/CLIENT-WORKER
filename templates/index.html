@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>BriefReady — Universal AI Requirement Verification Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}" />
+</head>
+<body>
+  <!-- Living interactive blueprint background canvas -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-aurora" aria-hidden="true">
+    <span class="aurora-blob aurora-1"></span>
+    <span class="aurora-blob aurora-2"></span>
+    <span class="aurora-blob aurora-3"></span>
+  </div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="nav-brand" type="button" aria-label="Go to BriefReady home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="7" stroke="currentColor" stroke-width="2" />
+            <path d="M9 12h14M9 16.5h9M9 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="22.5" cy="20.5" r="3.5" fill="#10b981" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">Brief<span class="accent-text">Ready</span></span>
+      </button>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-view="home">Dashboard</button>
+        <button type="button" class="nav-link" data-view="categories">New Project</button>
+        <button type="button" class="nav-link" id="nav-workspace-btn" data-view="workspace" hidden>Workspace</button>
+        <button type="button" class="nav-link" id="nav-brief-btn" data-view="brief" hidden>Project Brief</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="engine-pill" id="engine-pill" title="Active AI analysis engine status">
+          <span class="engine-dot" aria-hidden="true"></span>
+          <span id="engine-pill-text">Checking engine…</span>
+        </div>
+        <button type="button" class="icon-btn motion-toggle" id="motion-toggle" title="Pause ambient motion" aria-label="Pause ambient motion">
+          <span id="motion-toggle-icon" aria-hidden="true">❚❚</span>
+          <span class="motion-toggle-label">Motion</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="topbar-start-btn">
+          <span>Start Project</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Views -->
+  <main id="app-main" class="app-main">
+    <!-- ==================== VIEW: HOME & DASHBOARD ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="hero-heading">
+      <div class="hero-section">
+        <div class="hero-copy">
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Interactive Visual Requirement Verification</span>
+          </div>
+          <h1 id="hero-heading" tabindex="-1">
+            Understand every requirement <span class="gradient-text">before you begin the work.</span>
+          </h1>
+          <p class="hero-lead">
+            Turn messy client messages, PDFs, and briefs into interactive, clickable visual blueprints. Instantly expose confirmed scope, vague assumptions, and missing essentials in green, yellow, and red — before a single line of code or brick is laid.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg magnetic" id="hero-start-btn">
+              <span>Start New Project</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn btn-glass btn-lg" id="hero-how-btn">
+              <span>See How It Works</span>
+            </button>
+          </div>
+          <div class="hero-legend-strip" aria-label="Status meaning">
+            <span class="status-chip chip-confirmed"><span class="chip-sym" aria-hidden="true">✓</span> Green — Confirmed</span>
+            <span class="status-chip chip-unclear"><span class="chip-sym" aria-hidden="true">▲</span> Yellow — Unclear</span>
+            <span class="status-chip chip-missing"><span class="chip-sym" aria-hidden="true">✕</span> Red — Missing</span>
+          </div>
+        </div>
+
+        <!-- Creative interactive floating hero preview stage -->
+        <div class="hero-stage" id="hero-stage" role="button" tabindex="0" aria-label="Interactive BriefReady blueprint preview. Click to start a new project.">
+          <div class="stage-orbit-ring ring-1" aria-hidden="true"></div>
+          <div class="stage-orbit-ring ring-2" aria-hidden="true"></div>
+          <div class="stage-card" id="hero-stage-card">
+            <div class="stage-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-title">verdantglow.store — Brief Scan</div>
+              <div class="chrome-live">LIVE PREVIEW</div>
+            </div>
+            <div class="stage-scanline" aria-hidden="true"></div>
+            <div class="stage-grid">
+              <div class="mini-block mini-nav is-confirmed">
+                <span>✓ Navigation</span>
+                <small>Explicit</small>
+              </div>
+              <div class="mini-block mini-hero is-unclear">
+                <span>▲ Hero Style</span>
+                <small>“modern”</small>
+              </div>
+              <div class="mini-block mini-products is-confirmed">
+                <span>✓ Catalog (25 SKUs)</span>
+                <small>Verified</small>
+              </div>
+              <div class="mini-block mini-login is-missing">
+                <span>✕ User Login</span>
+                <small>Not mentioned</small>
+              </div>
+              <div class="mini-block mini-payment is-missing">
+                <span>✕ Payment Gateway</span>
+                <small>Critical gap</small>
+              </div>
+            </div>
+            <div class="stage-footer">
+              <div class="stage-meter">
+                <div class="stage-meter-track">
+                  <div class="stage-meter-bar" style="width: 42%"></div>
+                </div>
+                <span>42% brief clarity — 5 open questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="floating-callout callout-top">
+            <span class="chip-sym text-confirmed">✓</span> 3D House, Interior &amp; Web Models
+          </div>
+          <div class="floating-callout callout-bottom">
+            <span class="chip-sym text-missing">✕</span> Payment Gateway Missing → Copy Q
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Service Categories Preview -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MODULAR BLUEPRINT ENGINE</p>
+            <h2>Built for every client-facing craft</h2>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" id="home-explore-cats-btn">Explore all categories →</button>
+        </div>
+        <div class="category-grid compact" id="home-categories-grid"></div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="section-block" id="how-it-works-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">HOW IT WORKS</p>
+            <h2>From ambiguous message to signed-off brief</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Pick Service &amp; Input Request</h3>
+            <p>Select one of 8 professional disciplines. Paste the client’s message verbatim or upload a TXT, PDF, or DOCX file.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>AI Evidence Verification</h3>
+            <p>Gemini inspects the unaltered text against category blueprints. Every confirmed or unclear tag cites the exact quote — zero hallucinations.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Explore Interactive Visual Model</h3>
+            <p>Click regions on a live browser mockup, 3D architectural house, 3D room, artboard, software diagram, site blueprint, or venue floorplan.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">04</span>
+            <h3>Clarify &amp; Export Final Brief</h3>
+            <p>Copy targeted questions, log client answers, watch components turn green live, and export an editable Project Brief PDF.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Recent Projects Dashboard -->
+      <div class="section-block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">RECENT PROJECTS</p>
+            <h2>Your verification dashboard</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="dashboard-new-btn">+ New Analysis</button>
+        </div>
+        <div class="projects-grid" id="recent-projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CATEGORY SELECTION ==================== -->
+    <section id="view-categories" class="view" aria-labelledby="categories-heading" hidden>
+      <div class="view-container">
+        <div class="wizard-stepper" aria-label="Project creation steps">
+          <div class="w-step active"><span class="w-dot">1</span> Category</div>
+          <div class="w-line"></div>
+          <div class="w-step"><span class="w-dot">2</span> Client Request</div>
+          <div class="w-line"></div>
+          <div class="w-step"><span class="w-dot">3</span> Visual Workspace</div>
+        </div>
+        <div class="page-head">
+          <button type="button" class="btn btn-ghost btn-sm" data-view="home">← Back to Dashboard</button>
+          <h1 id="categories-heading" tabindex="-1">Select Professional Service Category</h1>
+          <p>Each category loads a bespoke requirement framework and its own interactive visual workspace.</p>
+        </div>
+        <div class="category-grid" id="category-select-grid"></div>
+        <div class="wizard-footer">
+          <span class="muted-note" id="category-selection-hint">Choose a category card to continue.</span>
+          <button type="button" class="btn btn-primary btn-lg" id="continue-to-input-btn" disabled>
+            Continue to Client Request <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CLIENT REQUEST INPUT ==================== -->
+    <section id="view-input" class="view" aria-labelledby="input-heading" hidden>
+      <div class="view-container narrow">
+        <div class="wizard-stepper" aria-label="Project creation steps">
+          <div class="w-step done"><span class="w-dot">✓</span> Category</div>
+          <div class="w-line done"></div>
+          <div class="w-step active"><span class="w-dot">2</span> Client Request</div>
+          <div class="w-line"></div>
+          <div class="w-step"><span class="w-dot">3</span> Visual Workspace</div>
+        </div>
+
+        <div class="page-head">
+          <button type="button" class="btn btn-ghost btn-sm" id="back-to-categories-btn">← Change Category</button>
+          <div class="selected-cat-banner" id="selected-cat-banner"></div>
+          <h1 id="input-heading" tabindex="-1">Upload or Paste Client’s Original Request</h1>
+          <p>BriefReady never alters the client’s message. Evidence quotes stay strictly anchored to this original text.</p>
+        </div>
+
+        <div class="input-panel glass-panel">
+          <div class="input-meta-grid">
+            <label class="field">
+              <span>Project Title</span>
+              <input type="text" id="input-project-title" placeholder="e.g., Verdant Glow E-Commerce Launch" />
+            </label>
+            <label class="field">
+              <span>Client Name <small>(optional)</small></span>
+              <input type="text" id="input-client-name" placeholder="e.g., Maya Patel" />
+            </label>
+          </div>
+
+          <div class="upload-dropzone" id="upload-dropzone" role="button" tabindex="0" aria-label="Upload TXT, PDF, or DOCX client brief">
+            <input type="file" id="file-upload-input" accept=".txt,.pdf,.docx" hidden />
+            <div class="dropzone-inner">
+              <span class="dropzone-icon" aria-hidden="true">↑</span>
+              <div>
+                <strong>Drop a TXT, PDF, or DOCX file here</strong> or <span class="accent-link">browse files</span>
+                <div class="dropzone-sub" id="upload-status-text">Extracts raw text verbatim up to 15 MB</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="textarea-head">
+            <label for="input-client-message">Original Client Message <span class="immutable-tag">Preserved verbatim</span></label>
+            <div class="textarea-tools">
+              <button type="button" class="btn btn-ghost btn-xs" id="load-sample-btn">Load Realistic Sample</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="clear-message-btn">Clear</button>
+            </div>
+          </div>
+          <textarea id="input-client-message" rows="8" placeholder="Paste the client's email, WhatsApp message, RFP notes, or project inquiry here…"></textarea>
+
+          <div class="input-footer">
+            <div class="char-meta">
+              <span id="input-char-count">0 characters</span>
+              <span id="input-mode-hint" class="mode-badge"></span>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg magnetic" id="analyze-btn">
+              <span class="btn-spark" aria-hidden="true">✦</span>
+              <span>Analyse Requirements</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: INTERACTIVE VISUAL WORKSPACE ==================== -->
+    <section id="view-workspace" class="view workspace-view" aria-labelledby="ws-project-title" hidden>
+      <!-- Workspace Toolbar -->
+      <div class="ws-toolbar glass-panel">
+        <div class="ws-title-block">
+          <div class="ws-crumbs">
+            <button type="button" class="btn-link" data-view="home">Projects</button>
+            <span>/</span>
+            <span id="ws-category-label">Category</span>
+          </div>
+          <div class="ws-title-row">
+            <h1 id="ws-project-title" tabindex="-1">Project Workspace</h1>
+            <span class="analysis-mode-tag" id="ws-mode-tag">Demo Mode</span>
+          </div>
+        </div>
+
+        <!-- Requirement Completeness Indicator -->
+        <div class="ws-summary-bar" aria-label="Requirement completeness summary">
+          <div class="kpi-pill kpi-total" title="Total identified requirements">
+            <strong id="kpi-total">0</strong>
+            <span>Total</span>
+          </div>
+          <button type="button" class="kpi-pill kpi-confirmed" data-filter="confirmed" title="Filter confirmed requirements">
+            <span aria-hidden="true">✓</span>
+            <strong id="kpi-confirmed">0</strong>
+            <span>Confirmed</span>
+          </button>
+          <button type="button" class="kpi-pill kpi-unclear" data-filter="unclear" title="Filter unclear requirements">
+            <span aria-hidden="true">▲</span>
+            <strong id="kpi-unclear">0</strong>
+            <span>Unclear</span>
+          </button>
+          <button type="button" class="kpi-pill kpi-missing" data-filter="missing" title="Filter missing requirements">
+            <span aria-hidden="true">✕</span>
+            <strong id="kpi-missing">0</strong>
+            <span>Missing</span>
+          </button>
+          <div class="clarity-meter" title="Requirement completeness reflects brief clarity before work starts — not project completion.">
+            <div class="clarity-meter-head">
+              <span>Brief Clarity</span>
+              <strong id="kpi-percent">0%</strong>
+            </div>
+            <div class="clarity-track">
+              <div class="clarity-fill-confirmed" id="clarity-fill-confirmed"></div>
+              <div class="clarity-fill-unclear" id="clarity-fill-unclear"></div>
+            </div>
+            <small>Not project completion</small>
+          </div>
+        </div>
+
+        <div class="ws-actions">
+          <button type="button" class="btn btn-glass btn-sm" id="ws-view-original-btn">Original Brief</button>
+          <button type="button" class="btn btn-glass btn-sm" id="ws-reanalyze-btn" title="Re-run analysis on the original request">↻ Re-analyse</button>
+          <button type="button" class="btn btn-primary btn-sm" id="ws-open-brief-btn">Project Brief →</button>
+        </div>
+      </div>
+
+      <!-- Analysis notice banner (especially clear when Demo Mode is active) -->
+      <div class="mode-notice" id="ws-mode-notice" hidden></div>
+
+      <!-- Main Split Workspace Grid -->
+      <div class="ws-body" id="ws-body">
+        <!-- Left: Quick Component Checklist Rail -->
+        <aside class="ws-rail glass-panel" aria-label="Requirements checklist">
+          <div class="rail-head">
+            <h2>Components</h2>
+            <button type="button" class="btn-link" id="rail-reset-filter" hidden>Show all</button>
+          </div>
+          <div class="rail-legend">
+            <span class="leg confirmed"><i aria-hidden="true">✓</i> Confirmed</span>
+            <span class="leg unclear"><i aria-hidden="true">▲</i> Unclear</span>
+            <span class="leg missing"><i aria-hidden="true">✕</i> Missing</span>
+          </div>
+          <ul class="rail-list" id="ws-component-list"></ul>
+        </aside>
+
+        <!-- Center: Signature Dynamic Interactive Visual Canvas -->
+        <div class="ws-stage glass-panel">
+          <div class="ws-stage-bar">
+            <div class="stage-bar-left">
+              <span class="stage-dot" aria-hidden="true"></span>
+              <span id="ws-visual-title">Interactive Visual Blueprint</span>
+            </div>
+            <div class="stage-bar-controls" id="ws-visual-controls"></div>
+          </div>
+          <div class="ws-canvas-host" id="ws-canvas-host"></div>
+          <div class="ws-canvas-hint" id="ws-canvas-hint">
+            Click any highlighted component on the visual model to inspect evidence, clarification gaps, and copyable client questions.
+          </div>
+        </div>
+
+        <!-- Right: Slide-in Component Inspection Panel -->
+        <aside class="ws-inspector glass-panel" id="ws-inspector" aria-label="Component inspection panel">
+          <div class="inspector-empty" id="inspector-empty">
+            <div class="inspector-empty-icon" aria-hidden="true">◎</div>
+            <h3>Select a component</h3>
+            <p>Click any part of the interactive model or the checklist on the left to inspect its status, verbatim client quote, gap analysis, and ready-to-send question.</p>
+          </div>
+          <div class="inspector-content" id="inspector-content" hidden></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FINAL PROJECT BRIEF ==================== -->
+    <section id="view-brief" class="view" aria-labelledby="brief-heading" hidden>
+      <div class="view-container">
+        <div class="brief-topbar glass-panel">
+          <div>
+            <button type="button" class="btn btn-ghost btn-sm" id="brief-back-ws-btn">← Back to Visual Workspace</button>
+            <h1 id="brief-heading" tabindex="-1">Final Project Brief</h1>
+            <p class="muted-note">Only confirmed details appear as agreed requirements. Unresolved items stay marked “To be confirmed”.</p>
+          </div>
+          <div class="brief-actions">
+            <button type="button" class="btn btn-glass btn-sm" id="brief-copy-btn">Copy Brief Text</button>
+            <button type="button" class="btn btn-glass btn-sm" id="brief-save-btn">Save Edits</button>
+            <button type="button" class="btn btn-primary btn-sm" id="brief-pdf-btn">Export PDF ↓</button>
+          </div>
+        </div>
+        <div id="brief-content-host" class="brief-studio"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Original Request Modal (native dialog with light dismiss) -->
+  <dialog id="original-request-dialog" class="glass-dialog" aria-labelledby="orig-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <span class="eyebrow">PRESERVED SOURCE EVIDENCE</span>
+        <h2 id="orig-dialog-title">Original Client Request</h2>
+      </div>
+      <button type="button" class="icon-btn" id="close-orig-dialog" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-meta" id="orig-dialog-meta"></div>
+    <pre class="orig-text-box" id="orig-dialog-text"></pre>
+  </dialog>
+
+  <!-- Full-screen AI Scanning Overlay -->
+  <div class="scan-overlay" id="scan-overlay" hidden role="status" aria-live="polite">
+    <div class="scan-card glass-panel">
+      <div class="scan-radar" aria-hidden="true">
+        <div class="radar-ring"></div>
+        <div class="radar-ring r2"></div>
+        <div class="radar-sweep"></div>
+        <div class="radar-core"></div>
+      </div>
+      <h2 id="scan-title">Analysing Client Requirements…</h2>
+      <p id="scan-subtitle">Cross-checking verbatim statements against the category blueprint</p>
+      <div class="scan-steps">
+        <span class="s-step active" id="scan-s1">Reading original message</span>
+        <span class="s-step" id="scan-s2">Extracting evidence &amp; gaps</span>
+        <span class="s-step" id="scan-s3">Building interactive visual model</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Local Three.js for interactive 3D House & Interior models -->
+  <script src="{{ url_for('static', filename='vendor/three.min.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

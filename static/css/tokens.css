@@ -1,0 +1,60 @@
+/* BriefReady Design Tokens — Futuristic Architectural Dark SaaS */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-obsidian: #050811;
+  --bg-navy: #0a1020;
+  --bg-elevated: #0f172a;
+  --glass-bg: rgba(13, 20, 38, 0.72);
+  --glass-bg-strong: rgba(10, 16, 32, 0.9);
+  --glass-card: rgba(17, 26, 48, 0.58);
+  --glass-hover: rgba(30, 44, 78, 0.68);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+  --border-glow: rgba(56, 189, 248, 0.45);
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Brand Accents */
+  --accent-cyan: #38bdf8;
+  --accent-indigo: #818cf8;
+  --accent-violet: #c084fc;
+  --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
+
+  /* Semantic Requirement Status Colors (always paired with icon + text!) */
+  --status-confirmed: #10b981;
+  --status-confirmed-soft: rgba(16, 185, 129, 0.16);
+  --status-confirmed-border: rgba(16, 185, 129, 0.55);
+  --status-confirmed-glow: rgba(16, 185, 129, 0.32);
+
+  --status-unclear: #f59e0b;
+  --status-unclear-soft: rgba(245, 158, 11, 0.16);
+  --status-unclear-border: rgba(245, 158, 11, 0.58);
+  --status-unclear-glow: rgba(245, 158, 11, 0.3);
+
+  --status-missing: #ef4444;
+  --status-missing-soft: rgba(239, 68, 68, 0.16);
+  --status-missing-border: rgba(239, 68, 68, 0.6);
+  --status-missing-glow: rgba(239, 68, 68, 0.32);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.18);
+
+  /* Layout */
+  --topbar-h: 68px;
+}
