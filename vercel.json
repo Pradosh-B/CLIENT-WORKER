@@ -1,18 +1,26 @@
 {
   "functions": {
-    "api/index.py": {
+    "api/**/*.py": {
       "runtime": "python3.12",
       "maxDuration": 60
     }
   },
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
+      "source": "/",
+      "destination": "/docs/index.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/docs/$1"
+      "source": "/static/(.*)",
+      "destination": "/docs/static/$1"
+    },
+    {
+      "source": "/data/(.*)",
+      "destination": "/docs/data/$1"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
     }
   ]
 }
