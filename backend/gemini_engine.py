@@ -137,16 +137,15 @@ def _analyze_with_gemini_uncached(category_id: str, client_text: str) -> Tuple[D
             )
             prompt = _build_prompt(category, client_text)
 
-            interaction = client.interactions.create(
+            response = client.models.generate_content(
                 model=GEMINI_MODEL,
-                input=prompt,
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": AnalysisPayload.model_json_schema(),
+                contents=prompt,
+                config={
+                    "response_mime_type": "application/json",
+                    "response_schema": AnalysisPayload,
                 },
             )
-            parsed = AnalysisPayload.model_validate_json(interaction.output_text)
+            parsed = AnalysisPayload.model_validate_json(response.text)
             raw_items = [item.model_dump() for item in parsed.requirements]
 
             # Ensure every blueprint component is present
