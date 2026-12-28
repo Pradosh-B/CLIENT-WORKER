@@ -133,7 +133,7 @@ def _analyze_with_gemini_uncached(category_id: str, client_text: str) -> Tuple[D
 
             client = genai.Client(
                 api_key=GEMINI_API_KEY,
-                http_options={"timeout": 45000},
+                http_options={"timeout": 20000},
             )
             prompt = _build_prompt(category, client_text)
 
