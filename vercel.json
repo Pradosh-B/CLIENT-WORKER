@@ -1,22 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/docs/index.html"
-    },
-    {
-      "source": "/static/(.*)",
-      "destination": "/docs/static/$1"
-    },
-    {
-      "source": "/data/(.*)",
-      "destination": "/docs/data/$1"
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
-    },
-    {
       "source": "/(.*)",
       "destination": {
         "type": "service",
