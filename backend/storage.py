@@ -3,6 +3,7 @@
 import json
 import threading
 import uuid
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -17,6 +18,13 @@ def _utc_now() -> str:
 
 def _load_all() -> List[Dict[str, Any]]:
     if not PROJECTS_FILE.exists():
+        bundled_projects = Path(__file__).resolve().parent.parent / "data" / "projects.json"
+        if bundled_projects.exists():
+            try:
+                data = json.loads(bundled_projects.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else []
+            except (json.JSONDecodeError, OSError):
+                return []
         return []
     try:
         data = json.loads(PROJECTS_FILE.read_text(encoding="utf-8"))

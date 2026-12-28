@@ -298,5 +298,11 @@ def too_large(_e):
     return jsonify({"error": f"Uploaded file exceeds the {MAX_UPLOAD_MB} MB limit."}), 413
 
 
+@app.errorhandler(500)
+def internal_error(error):
+    app.logger.exception("Unhandled server error: %s", error)
+    return jsonify({"error": "The analysis service encountered an internal error. Please try again."}), 500
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=PORT, debug=False)
