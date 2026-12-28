@@ -1,4 +1,4 @@
-"""Thread-safe local JSON storage for BriefReady projects."""
+"""Thread-safe local JSON storage for BRIRE projects."""
 
 import json
 import threading

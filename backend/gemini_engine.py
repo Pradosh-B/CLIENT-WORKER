@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from functools import lru_cache
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field
@@ -80,7 +81,7 @@ def _build_prompt(category: Dict[str, Any], client_text: str) -> str:
         f"- id: `{c['id']}` | name: {c['name']} | importance: {c['importance']}"
         for c in category["components"]
     )
-    return f"""You are BriefReady, a strict, evidence-first requirement verification analyst.
+    return f"""You are BRIRE, a strict, evidence-first requirement verification analyst.
 
 Service Category: {category['name']}
 
@@ -103,12 +104,26 @@ STRICT CLASSIFICATION RULES:
 """
 
 
+def _get_category_analysis(category_id: str, client_text: str) -> Tuple[Dict[str, Any], str, str, str]:
+    """Cached inner analysis function for repeated briefs."""
+    return _analyze_with_gemini_uncached(category_id, client_text)
+
+
+@lru_cache(maxsize=32)
+def _analyze_cached(category_id: str, client_text: str) -> Tuple[Dict[str, Any], str, str, str]:
+    return _get_category_analysis(category_id, client_text)
+
+
 def analyze_with_gemini(category_id: str, client_text: str) -> Tuple[Dict[str, Any], str, str, str]:
     """Run requirement analysis via Gemini API if configured, else transparent Demo Mode.
 
     Returns (analysis_dict, mode, model_used, note)
       mode: 'gemini' | 'demo'
     """
+    return _analyze_cached(category_id, client_text)
+
+
+def _analyze_with_gemini_uncached(category_id: str, client_text: str) -> Tuple[Dict[str, Any], str, str, str]:
     category = get_category(category_id)
     blueprint_map = {c["id"]: c for c in category["components"]}
 

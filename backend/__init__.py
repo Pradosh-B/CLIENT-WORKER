@@ -1,1 +1,1 @@
-# BriefReady backend package
+# BRIRE backend package

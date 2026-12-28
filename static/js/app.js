@@ -1,4 +1,4 @@
-// BriefReady Main SPA Controller
+// BRIRE Main SPA Controller
 import { initAmbientCanvas } from './ambient.js';
 import { getIcon, statusSymbol, statusLabel } from './icons.js';
 import { mountWorkspace, unmountWorkspace } from './workspaces/index.js';
@@ -359,7 +359,7 @@ function renderProjectsDashboard() {
     grid.innerHTML = `
       <div class="empty-projects">
         <h3>No projects verified yet</h3>
-        <p>Start your first BriefReady analysis to see interactive visual models and track requirement clarity.</p>
+        <p>Start your first BRIRE analysis to see interactive visual models and track requirement clarity.</p>
         <button type="button" class="btn btn-primary" id="empty-start-btn">Start New Project →</button>
       </div>
     `;
@@ -884,7 +884,7 @@ async function init() {
     renderSelectCategories();
     renderProjectsDashboard();
   } catch (err) {
-    toast(`Failed to load BriefReady backend: ${err.message}`, 'error');
+    toast(`Failed to load BRIRE backend: ${err.message}`, 'error');
   }
 }
 

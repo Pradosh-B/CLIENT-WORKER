@@ -1,4 +1,4 @@
-"""BriefReady — Universal AI Requirement Verification Platform (Flask Server)."""
+"""BRIRE — Universal AI Requirement Verification Platform (Flask Server)."""
 
 from __future__ import annotations
 
@@ -276,7 +276,7 @@ def api_export_pdf(project_id: str):
     if not proj:
         return jsonify({"error": "Project not found."}), 404
     pdf_bytes = generate_brief_pdf(proj)
-    safe_name = "".join(c if c.isalnum() or c in "-_ " else "" for c in proj["title"]).strip().replace(" ", "_") or "BriefReady"
+    safe_name = "".join(c if c.isalnum() or c in "-_ " else "" for c in proj["title"]).strip().replace(" ", "_") or "BRIRE"
     return send_file(
         BytesIO(pdf_bytes),
         mimetype="application/pdf",

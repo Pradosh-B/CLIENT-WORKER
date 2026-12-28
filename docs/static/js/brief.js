@@ -131,7 +131,7 @@ export function buildBriefPlainText(project) {
   const reqs = project.requirements || [];
   const line = (r) => `- ${statusSymbol(r.status)} ${r.requirement_id} ${r.component_name} [${r.status.toUpperCase()}]: ${r.status === 'confirmed' ? r.ai_interpretation : `To be confirmed — ${r.missing_information}`}`;
   return [
-    `BRIEFREADY PROJECT BRIEF: ${project.title}`,
+    `BRIRE PROJECT BRIEF: ${project.title}`,
     `Category: ${project.category_name}`,
     project.client_name ? `Client: ${project.client_name}` : '',
     `Brief Clarity: ${project.summary?.completeness_percent || 0}% (requirement completeness, not project completion)`,

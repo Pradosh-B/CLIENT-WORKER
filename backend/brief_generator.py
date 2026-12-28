@@ -1,4 +1,4 @@
-"""PDF export generator for BriefReady Final Project Briefs using ReportLab."""
+"""PDF export generator for BRIRE Final Project Briefs using ReportLab."""
 
 from io import BytesIO
 from datetime import datetime, timezone
@@ -33,7 +33,7 @@ def generate_brief_pdf(project: Dict[str, Any]) -> bytes:
         rightMargin=16 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title=f"BriefReady - {project.get('title', 'Project Brief')}",
+        title=f"BRIRE - {project.get('title', 'Project Brief')}",
     )
 
     navy = colors.HexColor("#0f172a")
@@ -68,7 +68,7 @@ def generate_brief_pdf(project: Dict[str, Any]) -> bytes:
 
     # Header banner
     header_data = [[
-        Paragraph(f"<font color='#0284c7'><b>BRIEFREADY</b></font>  <font color='#64748b'>|  PROJECT BRIEF & REQUIREMENT AUDIT</font>", small_style),
+        Paragraph(f"<font color='#0284c7'><b>BRIRE</b></font>  <font color='#64748b'>|  PROJECT BRIEF & REQUIREMENT AUDIT</font>", small_style),
         Paragraph(f"<font color='#64748b'>Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}</font>", ParagraphStyle("RightSmall", parent=small_style, alignment=2)),
     ]]
     header_tbl = Table(header_data, colWidths=[115 * mm, 63 * mm])

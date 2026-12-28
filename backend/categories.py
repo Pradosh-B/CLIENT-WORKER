@@ -1,4 +1,4 @@
-"""Modular service category registry for BriefReady.
+"""Modular service category registry for BRIRE.
 
 Adding a new professional category is as simple as appending an entry to
 CATEGORIES with its component blueprint and optional sample client request.
