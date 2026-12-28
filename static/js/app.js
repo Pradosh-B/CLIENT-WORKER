@@ -48,10 +48,167 @@ function toast(message, type = 'info') {
 }
 
 async function api(path, options = {}) {
+  if (window.location.hostname.endsWith('.github.io')) {
+    return staticApi(path, options);
+  }
   const res = await fetch(path, options);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
+}
+
+const STATIC_PROJECTS_KEY = 'briefready-static-projects';
+
+function staticProjects() {
+  const saved = localStorage.getItem(STATIC_PROJECTS_KEY);
+  if (saved) return JSON.parse(saved);
+  return [];
+}
+
+function saveStaticProjects(projects) {
+  localStorage.setItem(STATIC_PROJECTS_KEY, JSON.stringify(projects));
+}
+
+async function staticApi(path, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+
+  if (path === '/api/health') {
+    return { ok: true, engine: { gemini_configured: false, mode: 'demo', model: 'demo-heuristic-v1' } };
+  }
+
+  if (path === '/api/categories') {
+    const response = await fetch('./data/categories.json');
+    const data = await response.json();
+    return { categories: data };
+  }
+
+  if (path === '/api/projects' && method === 'GET') {
+    if (!localStorage.getItem(STATIC_PROJECTS_KEY)) {
+      try {
+        const response = await fetch('./data/projects.json');
+        saveStaticProjects(await response.json());
+      } catch (_) {
+        saveStaticProjects([]);
+      }
+    }
+    return { projects: staticProjects() };
+  }
+
+  if (/^\/api\/projects\/[^/]+$/.test(path) && method === 'GET') {
+    const projectId = path.split('/').pop();
+    const project = staticProjects().find((item) => item.id === projectId);
+    if (!project) throw new Error('Project not found.');
+    return { project };
+  }
+
+  if (path === '/api/analyze' && method === 'POST') {
+    const payload = JSON.parse(options.body || '{}');
+    const categories = await staticApi('/api/categories');
+    const category = categories.categories.find((item) => item.id === payload.category_id);
+    if (!category) throw new Error('Please select a valid category.');
+    const project = {
+      id: `proj_${Date.now().toString(36)}`,
+      title: payload.title || `${category.short_name} Brief`,
+      client_name: payload.client_name || '',
+      category_id: category.id,
+      category_name: category.name,
+      workspace_type: category.workspace_type,
+      original_request: payload.original_request,
+      source_file_type: payload.source_file_type || 'PASTE',
+      source_file_name: payload.source_file_name || '',
+      analysis_mode: 'demo',
+      analysis_model: 'demo-heuristic-v1',
+      analysis_note: 'Static demonstration mode for GitHub Pages.',
+      project_overview: category.description,
+      deadlines_constraints: 'Review the original request and confirm deadlines.',
+      responsibilities: 'Client responsibilities and approvals remain to be confirmed.',
+      requirements: category.components.map((component) => {
+        const quoted = payload.original_request.toLowerCase();
+        const mentioned = quoted.includes(component.name.toLowerCase());
+        return {
+          requirement_id: `req_${component.id}`,
+          component_id: component.id,
+          component_name: component.name,
+          group: component.group,
+          status: mentioned ? 'confirmed' : 'missing',
+          ai_interpretation: mentioned ? 'Mentioned in the client request.' : 'Not clearly identified in the client request.',
+          missing_information: mentioned ? '' : 'Clarify this requirement with the client.',
+          evidence_quote: mentioned ? payload.original_request : '',
+        };
+      }),
+      clarifications: [],
+      updated_at: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+    };
+    saveStaticProjects([project, ...staticProjects()]);
+    return { ok: true, project };
+  }
+
+  if (path === '/api/upload' && method === 'POST') {
+    throw new Error('File uploads require the local Flask server. Paste or load a sample brief on GitHub Pages.');
+  }
+
+  if (/^\/api\/projects\/[^/]+\/reanalyze$/.test(path) && method === 'POST') {
+    const projectId = path.split('/')[3];
+    const projects = staticProjects();
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) throw new Error('Project not found.');
+    project.analysis_mode = 'demo';
+    project.analysis_model = 'demo-heuristic-v1';
+    project.analysis_note = 'Static demonstration mode for GitHub Pages.';
+    saveStaticProjects(projects);
+    return { ok: true, project };
+  }
+
+  if (/^\/api\/projects\/[^/]+$/.test(path) && method === 'DELETE') {
+    const projectId = path.split('/').pop();
+    saveStaticProjects(staticProjects().filter((item) => item.id !== projectId));
+    return { ok: true };
+  }
+
+  if (/^\/api\/projects\/[^/]+\/clarifications$/.test(path) && method === 'POST') {
+    const projectId = path.split('/')[3];
+    const payload = JSON.parse(options.body || '{}');
+    const projects = staticProjects();
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) throw new Error('Project not found.');
+    const requirement = project.requirements?.find((item) =>
+      item.requirement_id === payload.requirement_id || item.component_id === payload.component_id
+    );
+    if (requirement) requirement.status = payload.new_status || 'confirmed';
+    saveStaticProjects(projects);
+    return { ok: true, project };
+  }
+
+  if (/^\/api\/projects\/[^/]+\/requirements\/[^/]+\/status$/.test(path) && method === 'PATCH') {
+    const parts = path.split('/');
+    const projectId = parts[3];
+    const componentId = parts[5];
+    const payload = JSON.parse(options.body || '{}');
+    const projects = staticProjects();
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) throw new Error('Project not found.');
+    const requirement = project.requirements?.find((item) =>
+      item.component_id === componentId || item.requirement_id === componentId
+    );
+    if (!requirement) throw new Error('Component not found.');
+    requirement.status = payload.status;
+    saveStaticProjects(projects);
+    return { ok: true, project };
+  }
+
+  if (/^\/api\/projects\/[^/]+\/brief$/.test(path) && ['PUT', 'POST'].includes(method)) {
+    const projectId = path.split('/')[3];
+    const payload = JSON.parse(options.body || '{}');
+    const projects = staticProjects();
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) throw new Error('Project not found.');
+    project.brief_overrides = { ...(project.brief_overrides || {}), ...payload };
+    saveStaticProjects(projects);
+    return { ok: true, project };
+  }
+
+  throw new Error(`Static demo mode does not support ${method} ${path}`);
 }
 
 function navigateTo(viewName, focusSelector = null) {
@@ -697,8 +854,13 @@ function bindEvents() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(edits),
       });
-      window.location.href = `/api/projects/${p.id}/export-pdf`;
-      toast('Generating & downloading PDF brief…', 'success');
+      if (window.location.hostname.endsWith('.github.io')) {
+        toast('Opening printable PDF view…', 'success');
+        window.print();
+      } else {
+        window.location.href = `/api/projects/${p.id}/export-pdf`;
+        toast('Generating & downloading PDF brief…', 'success');
+      }
     } catch (err) {
       toast(err.message, 'error');
     }
