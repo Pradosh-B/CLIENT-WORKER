@@ -48,6 +48,14 @@ function toast(message, type = 'info') {
 }
 
 async function api(path, options = {}) {
+  const apiBaseUrl = String(window.BRIRE_API_BASE_URL || '').replace(/\/+$/, '');
+  if (apiBaseUrl) {
+    const url = `${apiBaseUrl}${path}`;
+    const res = await fetch(url, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
   if (window.location.hostname.endsWith('.github.io')) {
     return staticApi(path, options);
   }
